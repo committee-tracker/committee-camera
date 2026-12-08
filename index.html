@@ -73,8 +73,7 @@ const delegateName = (params.get("name") || "").trim();
 let stream = null;
 let photoData = "";
 
-document.getElementById("delegate").textContent =
-  delegateName ? "اسم المندوب: " + delegateName : "لم يصل اسم المندوب من Kobo";
+document.getElementById("delegate").textContent = "";
 
 function stopCamera() {
   if (stream) {
