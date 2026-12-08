@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>التحقق من مندوب التنفيذ</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -13,6 +14,7 @@
       color: #222;
       text-align: center;
     }
+
     .container {
       max-width: 420px;
       margin: 25px auto;
@@ -21,6 +23,7 @@
       border-radius: 16px;
       box-shadow: 0 3px 15px #00000012;
     }
+
     button {
       width: 100%;
       box-sizing: border-box;
@@ -33,37 +36,59 @@
       color: white;
       cursor: pointer;
     }
+
     video, img {
       width: 100%;
       margin-top: 15px;
       border-radius: 12px;
       background: #222;
     }
-    #captureBtn, #retakeBtn {
+
+    #captureBtn,
+    #retakeBtn {
       display: none;
     }
-    #captureBtn { background: #198754; }
-    #retakeBtn { background: #6c757d; }
-    #status { margin-top: 15px; line-height: 1.6; }
+
+    #captureBtn {
+      background: #198754;
+    }
+
+    #retakeBtn {
+      background: #6c757d;
+    }
+
+    #status {
+      margin-top: 15px;
+      line-height: 1.6;
+    }
   </style>
 </head>
+
 <body>
+
   <div class="container">
+
     <h2>التحقق من مندوب التنفيذ</h2>
+
     <p>اضغط على فتح الكاميرا والتقط صورة مباشرة</p>
 
     <button id="startBtn" onclick="startCamera()">
       فتح الكاميرا
     </button>
 
-    <video id="video" autoplay playsinline
-      style="display:none"></video>
+    <video
+      id="video"
+      autoplay
+      playsinline
+      style="display:none">
+    </video>
 
     <button id="captureBtn" onclick="capturePhoto()">
       التقاط الصورة
     </button>
 
     <canvas id="canvas" style="display:none"></canvas>
+
     <img id="preview" style="display:none">
 
     <button id="retakeBtn" onclick="retakePhoto()">
@@ -71,56 +96,87 @@
     </button>
 
     <p id="status"></p>
+
   </div>
 
   <script>
+
     let stream = null;
 
     async function startCamera() {
       try {
+
         if (!navigator.mediaDevices ||
             !navigator.mediaDevices.getUserMedia) {
           throw new Error("المتصفح لا يدعم تشغيل الكاميرا");
         }
 
+        // تشغيل الكاميرا الأمامية
         stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
+          video: {
+            facingMode: "user"
+          },
           audio: false
         });
 
         const video = document.getElementById("video");
+
         video.srcObject = stream;
+
         await video.play();
 
         video.style.display = "block";
+
         document.getElementById("captureBtn").style.display = "block";
+
         document.getElementById("startBtn").style.display = "none";
 
         document.getElementById("status").textContent =
           "الكاميرا جاهزة، التقط الصورة الآن";
 
       } catch (error) {
+
         document.getElementById("status").textContent =
           "تعذر فتح الكاميرا: " + error.message;
+
       }
     }
 
+
     function capturePhoto() {
+
       const video = document.getElementById("video");
+
       const canvas = document.getElementById("canvas");
 
       if (!video.videoWidth) {
+
         document.getElementById("status").textContent =
           "انتظر حتى تعمل الكاميرا";
+
         return;
       }
 
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
 
-      canvas.getContext("2d").drawImage(
-        video, 0, 0, canvas.width, canvas.height
+      const ctx = canvas.getContext("2d");
+
+      // قلب الصورة أفقياً لإلغاء تأثير المرآة
+      ctx.save();
+
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+
+      ctx.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
       );
+
+      ctx.restore();
 
       document.getElementById("preview").src =
         canvas.toDataURL("image/jpeg", 0.8);
@@ -130,27 +186,42 @@
       stopCamera();
 
       video.style.display = "none";
+
       document.getElementById("captureBtn").style.display = "none";
+
       document.getElementById("retakeBtn").style.display = "block";
 
       document.getElementById("status").textContent =
         "تم التقاط الصورة بنجاح. دي تجربة فقط، الصورة لم تُحفظ.";
     }
 
+
     function stopCamera() {
+
       if (stream) {
+
         stream.getTracks().forEach(track => track.stop());
+
         stream = null;
+
       }
     }
 
+
     function retakePhoto() {
+
       document.getElementById("preview").style.display = "none";
+
       document.getElementById("retakeBtn").style.display = "none";
+
       startCamera();
+
     }
 
+
     window.addEventListener("pagehide", stopCamera);
+
   </script>
+
 </body>
 </html>
