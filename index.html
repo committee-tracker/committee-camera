@@ -44,11 +44,6 @@
       background: #222;
     }
 
-    /* جعل معاينة الكاميرا غير معكوسة */
-    #video {
-      transform: scaleX(-1);
-    }
-
     #captureBtn,
     #retakeBtn {
       display: none;
@@ -151,14 +146,11 @@
     function capturePhoto() {
 
       const video = document.getElementById("video");
-
       const canvas = document.getElementById("canvas");
 
       if (!video.videoWidth) {
-
         document.getElementById("status").textContent =
           "انتظر حتى تعمل الكاميرا";
-
         return;
       }
 
@@ -167,7 +159,12 @@
 
       const ctx = canvas.getContext("2d");
 
-      // التقاط الصورة بدون قلب أو عكس
+      // قلب الصورة الملتقطة لتطابق المعاينة الحالية
+      ctx.save();
+
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+
       ctx.drawImage(
         video,
         0,
@@ -175,6 +172,8 @@
         canvas.width,
         canvas.height
       );
+
+      ctx.restore();
 
       document.getElementById("preview").src =
         canvas.toDataURL("image/jpeg", 0.8);
