@@ -64,33 +64,23 @@
 </head>
 
 <body>
-
   <div class="container">
-
     <h2>التحقق من مندوب التنفيذ</h2>
-
     <p>اضغط على فتح الكاميرا والتقط صورة مباشرة</p>
 
-    <button id="startBtn" onclick="startCamera()">
-      فتح الكاميرا
-    </button>
+    <button id="startBtn" onclick="startCamera()">فتح الكاميرا</button>
 
     <video id="video" autoplay playsinline style="display:none"></video>
 
-    <button id="captureBtn" onclick="capturePhoto()">
-      التقاط الصورة
-    </button>
+    <button id="captureBtn" onclick="capturePhoto()">التقاط الصورة</button>
 
     <canvas id="canvas" style="display:none"></canvas>
 
     <img id="preview" style="display:none">
 
-    <button id="retakeBtn" onclick="retakePhoto()">
-      إعادة التصوير
-    </button>
+    <button id="retakeBtn" onclick="retakePhoto()">إعادة التصوير</button>
 
     <p id="status"></p>
-
   </div>
 
   <script>
@@ -103,17 +93,18 @@
         }
 
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user" },
+          video: {
+            facingMode: "user"
+          },
           audio: false
         });
 
         const video = document.getElementById("video");
-
         video.srcObject = stream;
+
         await video.play();
 
         video.style.display = "block";
-
         document.getElementById("captureBtn").style.display = "block";
         document.getElementById("startBtn").style.display = "none";
 
@@ -141,7 +132,6 @@
 
       const ctx = canvas.getContext("2d");
 
-      // التقاط الصورة بالاتجاه الطبيعي بدون انعكاس
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       document.getElementById("preview").src =
@@ -152,7 +142,6 @@
       stopCamera();
 
       video.style.display = "none";
-
       document.getElementById("captureBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "block";
 
@@ -170,12 +159,10 @@
     function retakePhoto() {
       document.getElementById("preview").style.display = "none";
       document.getElementById("retakeBtn").style.display = "none";
-
       startCamera();
     }
 
     window.addEventListener("pagehide", stopCamera);
   </script>
-
 </body>
 </html>
