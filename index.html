@@ -44,8 +44,7 @@
       background: #222;
     }
 
-    #captureBtn,
-    #retakeBtn {
+    #captureBtn, #retakeBtn {
       display: none;
     }
 
@@ -76,12 +75,7 @@
       فتح الكاميرا
     </button>
 
-    <video
-      id="video"
-      autoplay
-      playsinline
-      style="display:none">
-    </video>
+    <video id="video" autoplay playsinline style="display:none"></video>
 
     <button id="captureBtn" onclick="capturePhoto()">
       التقاط الصورة
@@ -100,51 +94,39 @@
   </div>
 
   <script>
-
     let stream = null;
 
     async function startCamera() {
       try {
-
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           throw new Error("المتصفح لا يدعم تشغيل الكاميرا");
         }
 
-        // تشغيل الكاميرا الأمامية
         stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "user"
-          },
+          video: { facingMode: "user" },
           audio: false
         });
 
         const video = document.getElementById("video");
 
         video.srcObject = stream;
-
         await video.play();
 
         video.style.display = "block";
 
         document.getElementById("captureBtn").style.display = "block";
-
         document.getElementById("startBtn").style.display = "none";
 
         document.getElementById("status").textContent =
           "الكاميرا جاهزة، التقط الصورة الآن";
 
       } catch (error) {
-
         document.getElementById("status").textContent =
           "تعذر فتح الكاميرا: " + error.message;
-
       }
     }
 
-
     function capturePhoto() {
-
       const video = document.getElementById("video");
       const canvas = document.getElementById("canvas");
 
@@ -159,21 +141,8 @@
 
       const ctx = canvas.getContext("2d");
 
-      // قلب الصورة الملتقطة لتطابق المعاينة الحالية
-      ctx.save();
-
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-
-      ctx.drawImage(
-        video,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-
-      ctx.restore();
+      // التقاط الصورة بالاتجاه الطبيعي بدون انعكاس
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       document.getElementById("preview").src =
         canvas.toDataURL("image/jpeg", 0.8);
@@ -185,39 +154,27 @@
       video.style.display = "none";
 
       document.getElementById("captureBtn").style.display = "none";
-
       document.getElementById("retakeBtn").style.display = "block";
 
       document.getElementById("status").textContent =
         "تم التقاط الصورة بنجاح. دي تجربة فقط، الصورة لم تُحفظ.";
     }
 
-
     function stopCamera() {
-
       if (stream) {
-
         stream.getTracks().forEach(track => track.stop());
-
         stream = null;
-
       }
     }
 
-
     function retakePhoto() {
-
       document.getElementById("preview").style.display = "none";
-
       document.getElementById("retakeBtn").style.display = "none";
 
       startCamera();
-
     }
 
-
     window.addEventListener("pagehide", stopCamera);
-
   </script>
 
 </body>
