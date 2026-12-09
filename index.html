@@ -4,62 +4,113 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التحقق من مندوب التنفيذ</title>
+
 <style>
 body {
-  font-family: Arial, sans-serif;
-  background: #f3f5f8;
-  margin: 0;
-  padding: 20px;
-  color: #222;
-  text-align: center;
+font-family: Arial, sans-serif;
+background: #f3f5f8;
+margin: 0;
+padding: 20px;
+color: #222;
+text-align: center;
 }
 .container {
-  max-width: 420px;
-  margin: 25px auto;
-  background: white;
-  padding: 22px;
-  border-radius: 16px;
-  box-shadow: 0 3px 15px #00000012;
+max-width: 420px;
+margin: 25px auto;
+background: white;
+padding: 22px;
+border-radius: 16px;
+box-shadow: 0 3px 15px #00000012;
+}
+button, select {
+width: 100%;
+box-sizing: border-box;
+padding: 13px;
+margin-top: 12px;
+border: none;
+border-radius: 9px;
+font-size: 16px;
+}
+select {
+border: 1px solid #ccc;
+background: white;
 }
 button {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  margin-top: 12px;
-  border: none;
-  border-radius: 9px;
-  font-size: 16px;
-  background: #1769aa;
-  color: white;
-  cursor: pointer;
+background: #1769aa;
+color: white;
+cursor: pointer;
+}
+button:disabled {
+opacity: .6;
+cursor: not-allowed;
 }
 video, img {
-  width: 100%;
-  margin-top: 15px;
-  border-radius: 12px;
-  background: #222;
+width: 100%;
+margin-top: 15px;
+border-radius: 12px;
+background: #222;
 }
 #captureBtn, #retakeBtn, #sendBtn {
-  display: none;
+display: none;
 }
 #captureBtn, #sendBtn { background: #198754; }
 #retakeBtn { background: #6c757d; }
-#status { margin-top: 15px; line-height: 1.6; }
+#status {
+margin-top: 15px;
+line-height: 1.6;
+}
 </style>
 </head>
+
 <body>
 <div class="container">
-  <h2>التحقق من مندوب التنفيذ</h2>
-  <p id="delegate"></p>
 
-  <button id="startBtn" onclick="startCamera()">فتح الكاميرا</button>
-  <video id="video" autoplay playsinline style="display:none"></video>
-  <button id="captureBtn" onclick="capturePhoto()">التقاط الصورة</button>
-  <canvas id="canvas" style="display:none"></canvas>
-  <img id="preview" style="display:none">
-  <button id="retakeBtn" onclick="retakePhoto()">إعادة التصوير</button>
-  <button id="sendBtn" onclick="sendPhoto()">إرسال الصورة</button>
-  <p id="status"></p>
+<h2>التحقق من مندوب التنفيذ</h2>
+
+<label for="delegateSelect">اختار اسمك</label>
+<select id="delegateSelect">
+<option value="">-- اختر اسم المندوب --</option>
+<option>احمد سعيد</option>
+<option>احمد عبد الواحد</option>
+<option>مهدي صبري</option>
+<option>سمير خليل</option>
+<option>احمد علي</option>
+<option>ياسر محمود</option>
+<option>خالد يوسف</option>
+<option>ادهم رمضان</option>
+<option>احمد رجب</option>
+<option>احمد إبراهيم</option>
+<option>احمد توفيق</option>
+<option>حسام رجب</option>
+<option>ايهاب ابراهيم</option>
+<option>احمد صلاح</option>
+<option>فارس عوض</option>
+<option>سامح مصطفى</option>
+<option>يسري</option>
+<option>احمد البنا</option>
+<option>ايمن</option>
+<option>محمد نبيل</option>
+<option>محمود خليفة</option>
+<option>علي سعيد</option>
+<option>احمد عادل</option>
+<option>مصطفى القبيصي</option>
+</select>
+
+<button id="startBtn" onclick="startCamera()">فتح الكاميرا</button>
+
+<video id="video" autoplay playsinline style="display:none"></video>
+
+<button id="captureBtn" onclick="capturePhoto()">التقاط الصورة</button>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<img id="preview" style="display:none">
+
+<button id="retakeBtn" onclick="retakePhoto()">إعادة التصوير</button>
+
+<button id="sendBtn" onclick="sendPhoto()">إرسال الصورة</button>
+
+<p id="status"></p>
 </div>
 
 <iframe name="uploadFrame" id="uploadFrame" style="display:none"></iframe>
@@ -67,115 +118,149 @@ video, img {
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-LDZAcr57CTW2RzS4TdGCTraddLvNt0blEzr4sdIoHbqZ-e-xbvMCnMgu2ok8KCWipA/exec";
 
-const params = new URLSearchParams(window.location.search);
-const delegateName = (params.get("name") || "").trim();
+const KOBO_URL = "https://ee.kobotoolbox.org/fEodlUoT";
 
 let stream = null;
 let photoData = "";
+let uploadStarted = false;
 
-document.getElementById("delegate").textContent = "";
+function getName() {
+return document.getElementById("delegateSelect").value.trim();
+}
 
 function stopCamera() {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
+if (stream) {
+stream.getTracks().forEach(track => track.stop());
+stream = null;
+}
 }
 
 async function startCamera() {
-  try {
-    if (!delegateName) {
-      throw new Error("اسم المندوب غير موجود. افتح الصفحة من داخل Kobo");
-    }
+try {
+if (!getName()) {
+throw new Error("اختار اسم المندوب أولاً");
+}
 
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
-      audio: false
-    });
+stream = await navigator.mediaDevices.getUserMedia({
+video: { facingMode: "user" },
+audio: false
+});
 
-    const video = document.getElementById("video");
-    video.srcObject = stream;
-    await video.play();
+const video = document.getElementById("video");
+video.srcObject = stream;
+await video.play();
 
-    video.style.display = "block";
-    document.getElementById("captureBtn").style.display = "block";
-    document.getElementById("startBtn").style.display = "none";
-    document.getElementById("status").textContent = "الكاميرا جاهزة";
-  } catch (error) {
-    document.getElementById("status").textContent =
-      "تعذر فتح الكاميرا: " + error.message;
-  }
+video.style.display = "block";
+document.getElementById("captureBtn").style.display = "block";
+document.getElementById("startBtn").style.display = "none";
+document.getElementById("delegateSelect").disabled = true;
+
+document.getElementById("status").textContent = "الكاميرا جاهزة";
+} catch (error) {
+document.getElementById("status").textContent =
+"تعذر فتح الكاميرا: " + error.message;
+}
 }
 
 function capturePhoto() {
-  const video = document.getElementById("video");
-  const canvas = document.getElementById("canvas");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
 
-  if (!video.videoWidth) return;
+if (!video.videoWidth) return;
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d").drawImage(video, 0, 0);
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
 
-  photoData = canvas.toDataURL("image/jpeg", 0.8);
+canvas.getContext("2d").drawImage(video, 0, 0);
 
-  document.getElementById("preview").src = photoData;
-  document.getElementById("preview").style.display = "block";
+photoData = canvas.toDataURL("image/jpeg", 0.8);
 
-  stopCamera();
-  video.style.display = "none";
-  document.getElementById("captureBtn").style.display = "none";
-  document.getElementById("retakeBtn").style.display = "block";
-  document.getElementById("sendBtn").style.display = "block";
-  document.getElementById("status").textContent = "راجع الصورة ثم اضغط إرسال";
+document.getElementById("preview").src = photoData;
+document.getElementById("preview").style.display = "block";
+
+stopCamera();
+
+video.style.display = "none";
+document.getElementById("captureBtn").style.display = "none";
+document.getElementById("retakeBtn").style.display = "block";
+document.getElementById("sendBtn").style.display = "block";
+
+document.getElementById("status").textContent =
+"راجع الصورة ثم اضغط إرسال";
 }
 
 function retakePhoto() {
-  photoData = "";
-  document.getElementById("preview").style.display = "none";
-  document.getElementById("retakeBtn").style.display = "none";
-  document.getElementById("sendBtn").style.display = "none";
-  startCamera();
+photoData = "";
+
+document.getElementById("preview").style.display = "none";
+document.getElementById("retakeBtn").style.display = "none";
+document.getElementById("sendBtn").style.display = "none";
+
+startCamera();
 }
 
 function sendPhoto() {
-  if (!delegateName || !photoData) {
-    document.getElementById("status").textContent =
-      "اسم المندوب أو الصورة غير موجود";
-    return;
-  }
-
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = SCRIPT_URL;
-  form.target = "uploadFrame";
-
-  const nameInput = document.createElement("input");
-  nameInput.type = "hidden";
-  nameInput.name = "name";
-  nameInput.value = delegateName;
-
-  const imageInput = document.createElement("input");
-  imageInput.type = "hidden";
-  imageInput.name = "image";
-  imageInput.value = photoData;
-
-  form.appendChild(nameInput);
-  form.appendChild(imageInput);
-  document.body.appendChild(form);
-
-  document.getElementById("sendBtn").disabled = true;
-  document.getElementById("status").textContent =
-    "جارٍ إرسال الصورة وحفظها...";
-
-  form.submit();
-  form.remove();
-
-  setTimeout(() => {
-    document.getElementById("status").textContent =
-      "تم إرسال طلب الحفظ. تحققي من Google Drive وجدول مراجعة الصور.";
-  }, 5000);
+if (!getName() || !photoData || uploadStarted) {
+return;
 }
+
+uploadStarted = true;
+
+const form = document.createElement("form");
+form.method = "POST";
+form.action = SCRIPT_URL;
+form.target = "uploadFrame";
+
+const nameInput = document.createElement("input");
+nameInput.type = "hidden";
+nameInput.name = "name";
+nameInput.value = getName();
+
+const imageInput = document.createElement("input");
+imageInput.type = "hidden";
+imageInput.name = "image";
+imageInput.value = photoData;
+
+form.appendChild(nameInput);
+form.appendChild(imageInput);
+document.body.appendChild(form);
+
+document.getElementById("sendBtn").disabled = true;
+document.getElementById("retakeBtn").disabled = true;
+
+document.getElementById("status").textContent =
+"جارٍ رفع الصورة وحفظها...";
+
+form.submit();
+form.remove();
+}
+
+window.addEventListener("message", function(event) {
+const data = event.data;
+
+if (!data || data.type !== "PHOTO_UPLOAD_RESULT") return;
+if (!uploadStarted) return;
+
+if (data.success === true) {
+document.getElementById("status").textContent =
+"تم حفظ الصورة بنجاح. جاري فتح نموذج اللجنة...";
+
+stopCamera();
+
+setTimeout(function() {
+window.location.href = KOBO_URL;
+}, 1500);
+
+} else {
+uploadStarted = false;
+
+document.getElementById("sendBtn").disabled = false;
+document.getElementById("retakeBtn").disabled = false;
+
+document.getElementById("status").textContent =
+"فشل حفظ الصورة: " + (data.message || "حدث خطأ");
+}
+});
 
 window.addEventListener("pagehide", stopCamera);
 </script>
